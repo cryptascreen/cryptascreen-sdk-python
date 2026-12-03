@@ -8,9 +8,16 @@ on:
 permissions:
   contents: read
 
+# One CI run per ref: a newer push to the same pull request cancels the superseded run.
+# Pushes to master queue instead of cancelling, so every master commit keeps its own result.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     strategy:
