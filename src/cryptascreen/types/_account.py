@@ -68,7 +68,7 @@ class ScoreThresholdValues(CsModel):
 
 
 class ScoreThresholdSettings(ScoreThresholdValues):
-    """Tenant thresholds (defaults 40 / 70 until changed)."""
+    """Score levels of the calling tenant."""
 
     source: str | None = None
     version: int | None = None

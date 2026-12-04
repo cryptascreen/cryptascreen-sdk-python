@@ -26,7 +26,7 @@ class SettingsResource:
         self._http = http
 
     def get_score_thresholds(self) -> ScoreThresholdSettings:
-        """Review / block thresholds of the calling tenant (defaults 40 / 70 until changed; paid plans)."""
+        """Review / block thresholds of the calling tenant (paid plans)."""
         data = self._http.request("GET", "/api/v1/settings/score-thresholds")
         return ScoreThresholdSettings.model_validate(data)
 
@@ -74,7 +74,7 @@ class AsyncSettingsResource:
         self._http = http
 
     async def get_score_thresholds(self) -> ScoreThresholdSettings:
-        """Review / block thresholds of the calling tenant (defaults 40 / 70 until changed; paid plans)."""
+        """Review / block thresholds of the calling tenant (paid plans)."""
         data = await self._http.request("GET", "/api/v1/settings/score-thresholds")
         return ScoreThresholdSettings.model_validate(data)
 

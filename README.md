@@ -158,6 +158,25 @@ client.compliance.identify_vasp("ethereum", addr)
 client.intelligence.get_entity_labels("ethereum", addr)  # [] = no label known, NOT a clean verdict
 ```
 
+### Score explanation and score levels
+
+A single-address result explains its score per layer and lists the layers that were not analyzed. A layer that was not analyzed is never a low-risk result.
+
+```python
+result = client.screening.screen_address(address=address, chain="ethereum")
+for layer in (result.score_breakdown.layers or []) if result.score_breakdown else []:
+    layer.layer  # SANCTIONS | SPECIAL_MEASURES | THREAT_INTEL | ENTITY_LABELS | ON_CHAIN
+    layer.status  # COMPLETE | PARTIAL | NOT_ANALYZED | NOT_CONFIGURED
+    layer.contribution  # points this layer adds to risk_score
+    layer.reasons  # the largest reasons, with codes and params (your application provides the wording)
+result.not_analyzed  # layers or capabilities that were not analyzed, with a reason code
+result.threshold_outcome  # BELOW | REVIEW | BLOCK, from your organization's score levels
+result.thresholds  # the levels that were applied
+```
+
+- `score_breakdown` is `None` for results stored under an older scoring version. Every new field is optional and unknown fields are kept.
+- Read your organization's score levels with `client.settings.get_score_thresholds()` and their history with `get_score_threshold_audit()`. Changing them needs a signed-in tenant administrator in the app.
+
 ### Account, capabilities, settings, monitoring
 
 These calls accept an API key (plans without a feature get 403 `feature_not_in_plan`).
@@ -167,7 +186,7 @@ client.auth.me()  # the calling identity (auth_method "API_KEY")
 client.capabilities.get()  # chains the API accepts + live layer state
 
 # Settings: read-only with an API key (changing them needs a signed-in tenant administrator, in the app)
-client.settings.get_score_thresholds()  # review / block thresholds (defaults 40 / 70)
+client.settings.get_score_thresholds()  # review / block score levels of your organization
 client.settings.get_score_threshold_audit(limit=20)
 client.settings.get_name_matching()  # CONSERVATIVE | BALANCED | STRICT
 client.settings.get_name_matching_audit()

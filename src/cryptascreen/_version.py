@@ -2,4 +2,4 @@
 # SPDX-License-Identifier: MIT
 """Package version (single source; keep in sync with pyproject.toml - a test checks it)."""
 
-__version__ = "0.2.4"
+__version__ = "0.3.0"

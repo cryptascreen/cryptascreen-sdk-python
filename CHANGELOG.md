@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-12-04
+
+- Score explanation on `ScreeningResponse`: `score_breakdown` (per-layer contributions, reasons, caps and the arithmetic behind `risk_score`), `breakdown_version` and `not_analyzed` (layers or capabilities that were not analyzed; never a low-risk result). New models `ScoreBreakdown`, `ScoreLayerContribution`, `ScoreReason`, `ScoreArithmetic` and `NotAnalyzedItem`.
+- Score levels applied to a result: `threshold_outcome` (`BELOW`, `REVIEW`, `BLOCK`), `threshold_outcome_reason` and `thresholds` (`ThresholdsApplied`).
+- Score levels are read with `settings.get_score_thresholds()` and `settings.get_score_threshold_audit()`. The public API has no call to change them with an API key, so the SDK does not wrap one.
+- All new fields are optional and unknown fields are kept.
+
 ## 0.2.4 - 2026-11-24
 
 First release on PyPI. Requires Python 3.10 to 3.13.

@@ -979,6 +979,84 @@ class ScreeningResponse(CsModel):
     validity: ResultValidity | None = None
     evaluation_id: str | None = Field(default=None, alias="evaluationId")
     vendor_layers: list[VendorLayer] | None = Field(default=None, alias="vendorLayers")
+    score_breakdown: ScoreBreakdown | None = Field(default=None, alias="scoreBreakdown")
+    breakdown_version: str | None = Field(default=None, alias="breakdownVersion")
+    not_analyzed: list[NotAnalyzedItem] | None = Field(default=None, alias="notAnalyzed")
+    threshold_outcome: str | None = Field(default=None, alias="thresholdOutcome")
+    threshold_outcome_reason: str | None = Field(default=None, alias="thresholdOutcomeReason")
+    thresholds: ThresholdsApplied | None = None
+
+
+class ScoreReason(CsModel):
+    """One reason that contributed points to a layer."""
+
+    code: str | None = None
+    flag_type: str | None = Field(default=None, alias="flagType")
+    points: int | None = None
+    counted: bool | None = None
+    context_only: bool | None = Field(default=None, alias="contextOnly")
+    text_key: str | None = Field(default=None, alias="textKey")
+    params: dict[str, Any] | None = None
+
+
+class ScoreLayerContribution(CsModel):
+    """What one layer contributed to the score (layer SANCTIONS, SPECIAL_MEASURES, THREAT_INTEL, ENTITY_LABELS, ON_CHAIN)."""
+
+    layer: str | None = None
+    status: str | None = None
+    status_reason: str | None = Field(default=None, alias="statusReason")
+    counted: bool | None = None
+    findings: int | None = None
+    raw_points: int | None = Field(default=None, alias="rawPoints")
+    contribution: int | None = None
+    capped: bool | None = None
+    capped_by: list[str] | None = Field(default=None, alias="cappedBy")
+    reasons: list[ScoreReason] | None = None
+
+
+class ScoreArithmetic(CsModel):
+    """How the layer contributions combine into ``risk_score``, as plain numbers."""
+
+    formula: str | None = None
+    adverse_raw: int | None = Field(default=None, alias="adverseRaw")
+    adverse_cap: int | None = Field(default=None, alias="adverseCap")
+    adverse_applied: int | None = Field(default=None, alias="adverseApplied")
+    context_raw: int | None = Field(default=None, alias="contextRaw")
+    context_cap: int | None = Field(default=None, alias="contextCap")
+    context_applied: int | None = Field(default=None, alias="contextApplied")
+    indicator_total: int | None = Field(default=None, alias="indicatorTotal")
+    blocking_score: int | None = Field(default=None, alias="blockingScore")
+    sanctions_floor: int | None = Field(default=None, alias="sanctionsFloor")
+    non_blocking_max: int | None = Field(default=None, alias="nonBlockingMax")
+    sum_of_contributions: int | None = Field(default=None, alias="sumOfContributions")
+    total: int | None = None
+
+
+class ScoreBreakdown(CsModel):
+    """Per-layer explanation of ``risk_score``; the layers add up to ``arithmetic.total``."""
+
+    method: str | None = None
+    risk_score: int | None = Field(default=None, alias="riskScore")
+    layers: list[ScoreLayerContribution] | None = None
+    arithmetic: ScoreArithmetic | None = None
+
+
+class NotAnalyzedItem(CsModel):
+    """A layer or capability that was not analyzed. This is never a low-risk result."""
+
+    layer: str | None = None
+    capability: str | None = None
+    reason: str | None = None
+    text_key: str | None = Field(default=None, alias="textKey")
+
+
+class ThresholdsApplied(CsModel):
+    """The score levels that were applied to a result."""
+
+    review_at: int | None = Field(default=None, alias="reviewAt")
+    block_at: int | None = Field(default=None, alias="blockAt")
+    source: str | None = None
+    version: int | None = None
 
 
 class VendorLayer(CsModel):
